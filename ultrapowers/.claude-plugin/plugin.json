@@ -1,7 +1,10 @@
 {
   "name": "ultrapowers",
-  "version": "1.14.0",
-  "description": "Tackle large tasks as a series of one-session 'slices': brainstorm a high-level overview, then implement -> handoff -> complete in fresh sessions so output quality never degrades. Slices may fan out parallel subagents for independent chunks. Run it autonomously with /autopilot (refreshing its own context after every slice until the task is done, optionally with per-slice review gates), or sketch ideas mid-brainstorm with /visualize. Tasks blocked on human-only steps finish with a short 'Your turn' checklist instead of stalling. Small tasks are built inline.",
+  "version": "1.15.0",
+  "description": "Tackle large tasks as a series of one-session 'slices': brainstorm a high-level overview, then implement -> handoff -> complete in fresh sessions so output quality never degrades. Slices may fan out parallel subagents for independent chunks. Run it autonomously with /autopilot: a bundled mod drives the slice loop itself, so the orchestrator only wakes for questions, blocks and the finish, optionally with per-slice review gates and per-slice commits you opt into. Sketch ideas mid-brainstorm with /visualize. Tasks blocked on human-only steps finish with a short 'Your turn' checklist instead of stalling. Small tasks are built inline.",
+  "engines": {
+    "claude-code": ">=2.1.332"
+  },
   "author": {
     "name": "Roan de Graaf",
     "email": "info@roandegraaf.nl"

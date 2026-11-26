@@ -24,3 +24,6 @@ __pycache__/
 
 # Logs
 *.log
+
+# Local per-project context diet for plugin development sessions
+ultrapowers/.claude/

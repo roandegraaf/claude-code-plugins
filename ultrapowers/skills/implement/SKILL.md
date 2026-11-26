@@ -48,7 +48,7 @@ Explore just the parts of the codebase this slice touches. Don't review the whol
 #### Parallelize inside the slice — your call
 A slice doesn't have to be built serially. When the work splits into genuinely independent chunks — disjoint files, no shared interface still in flux — you may fan out subagents to build them concurrently:
 
-- Spawn them in **one message** so they run in parallel, each with an explicit, **non-overlapping file scope** and the relevant context from OVERVIEW/NEXT_SLIDE pasted into its prompt (subagents don't see your conversation).
+- Spawn them in **one message** so they run in parallel, without a `name` (a named spawn becomes a teammate that idles instead of reporting back), each with an explicit, **non-overlapping file scope** and the relevant context from OVERVIEW/NEXT_SLIDE pasted into its prompt (subagents don't see your conversation).
 - **Never let two agents touch the same file.** Keep coupled work — shared types, wiring, integration — in this session.
 - You own the result: after the agents return, integrate the pieces and run verification yourself. Relay what they did; don't trust "done" claims blindly.
 - On a Fable session, pass `model: "opus"` on builder chunk agents — the same split `/autopilot` uses: the strongest model integrates and verifies, Opus builds. `Explore` scouts need nothing; they cap at Opus on their own.
@@ -60,7 +60,7 @@ Run the relevant tests / build / typecheck for what you changed. Exit codes are 
 
 When a Definition-of-Done item this slice delivers carries a `GIVEN … WHEN … THEN` scenario, exercise that scenario (a test that encodes it, or a live run) — it is the check, not the build.
 
-**Headless green is not proof for user-facing changes.** If the slice changed UI or interactive behavior, exercise it live when the environment allows (dev server + browser tools, run the app). If a live check genuinely isn't possible this session, say so explicitly and record it as `Runtime-unverified` in the handoff — unverified UI slices have shipped invisible breakage for multiple sessions before anyone noticed.
+**Headless green is not proof for user-facing changes.** If the slice changed UI or interactive behavior, exercise it live when the environment allows, following the project's CLAUDE.md on which tools to use: a `run` skill launches the app when one is offered, browser MCP tools (e.g. Chrome DevTools) drive a web UI, and a native-app testing skill (e.g. `native-app-testing`) drives macOS/iOS apps without taking over the user's screen. If a live check genuinely isn't possible this session, say so explicitly and record it as `Runtime-unverified` in the handoff — unverified UI slices have shipped invisible breakage for multiple sessions before anyone noticed.
 
 **Never commit, push, or otherwise touch version control on your own** — the user owns git. Leave the changes in the working tree.
 

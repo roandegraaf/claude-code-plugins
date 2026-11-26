@@ -32,8 +32,18 @@ Split the items:
 
 ### 2. Quality gate
 - Run the project's tests / build / typecheck for what this task touched. Report results honestly — if something fails, surface it and stop here.
-- **Let a fresh context grade the work.** Whoever built this task — a slice worker, an autopilot loop, or you — is the wrong judge of it: the reasoning that produced the code also rationalizes it. Resolve the review range yourself first, don't leave it to the subagent: base = the commit just before this task's first commit, or `HEAD` if nothing was committed mid-task. Then spawn ONE reviewer subagent — no `model:` override, so it inherits the session model and the judge is at least as strong as the builder; wait for its completion notification — and give it `git diff <base>` plus the working tree, the OVERVIEW's Goal, and **only the automation-verifiable Definition-of-Done items** from step 1 — `[user-gated]`, deferred and not-verified items are explicitly out of its scope, or it will dutifully report the user's own acceptance work as a gap and stall the task. Instruction, verbatim: *"Report only gaps that break correctness or leave one of the listed Definition-of-Done items unmet. Cite file:line. Style preferences, hypothetical edge cases, and 'this could be more robust' are not findings. If the work is sound, say so plainly."* As soon as its verdict is in, stop it with TaskStop — a reviewer left idle sends a late closing message that pushes your final report off screen. A reviewer told to find gaps will manufacture some — that narrow brief is what keeps this from becoming defensive-code churn. Fold genuine findings into the report; if one leaves a listed item unmet, treat it as step 1's unmet branch and stop.
-- **Attempt a lightweight runtime smoke** where feasible: build and boot the app / hit the main route / run the binary once. Headless-green tasks have shipped unusable UIs before; a two-minute smoke catches that.
+- **Let a fresh context grade the work.** Whoever built this task — a slice worker, an autopilot loop, or you — is the wrong judge of it: the reasoning that produced the code also rationalizes it. Resolve the review range yourself first, don't leave it to the subagent: base = the commit just before this task's first commit (with autopilot commits on, the parent of the first `<task-slug>:` commit), or `HEAD` if nothing was committed mid-task. Then spawn ONE reviewer subagent — no `model:` override, so it inherits the session model and the judge is at least as strong as the builder, and no `name`, so it reports back instead of idling as a teammate; wait for its completion notification. Fill in the brief below and pass it verbatim. Give it **only the automation-verifiable Definition-of-Done items** from step 1: `[user-gated]`, deferred and not-verified items are out of its scope, or it will dutifully report the user's own acceptance work as a gap and stall the task.
+
+  > Review this task's change for correctness. Diff: `git diff <base>`, plus the untracked files `git status` lists. Goal: <OVERVIEW Goal>. Definition-of-Done items in scope, each with its scenario: <items>.
+  >
+  > Read every hunk, then the enclosing function of each; bugs in unchanged lines of a touched function count. Work three angles. (A) Line by line: what input, state, timing or platform makes this line wrong? Look for inverted conditions, off-by-one, null/undefined on a reachable path, a missing `await`, falsy-zero checks, wrong-variable copy-paste, and errors swallowed in a catch. (B) Removed behavior: for every line the diff deletes or replaces, name the invariant it enforced and find where the new code re-establishes it; a dropped guard or error path is a candidate. (C) Callers: for each changed function, grep its call sites for a new precondition, a changed return shape or a new exception. Then check each listed Definition-of-Done item against the code and its scenario.
+  >
+  > Verify every candidate before reporting it: re-read the cited lines and vote CONFIRMED (you can name the inputs or state and the wrong result; quote the line), PLAUSIBLE (the mechanism is real but the trigger is uncertain; say what would confirm it) or REFUTED (the code doesn't say that, or a guard handles it; quote the guard). Drop REFUTED.
+  >
+  > Report only defects that break correctness or leave a listed Definition-of-Done item unmet. Style, naming, missing tests, hypothetical hardening and "this could be more robust" are not findings. One line each, most severe first: `file:line — CONFIRMED|PLAUSIBLE — what is wrong → the concrete failure. Fix: the change to make.` If nothing survives, answer `(none)` and say plainly that the work is sound.
+
+  As soon as its verdict is in, stop it with TaskStop — a reviewer left idle sends a late closing message that pushes your final report off screen. The narrow brief is deliberate: a reviewer told to find gaps manufactures some, and that turns into defensive-code churn. Fold CONFIRMED findings into the report and fix or surface them; list PLAUSIBLE ones for the user without blocking on them. If a finding leaves a listed item unmet, treat it as step 1's unmet branch and stop.
+- **Attempt a lightweight runtime smoke** where feasible: build and boot the app / hit the main route / run the binary once — through a `run` skill when one is offered, and the project's browser or native-app testing tools for a UI. Headless-green tasks have shipped unusable UIs before; a two-minute smoke catches that.
 - Aggregate the task's open flags from `PROGRESS.md` — every `Runtime-unverified:` and `Placeholder choices:` line — and surface them prominently in the report. Anything still runtime-unverified after the smoke goes onto the acceptance checklist.
 - For a substantial task, suggest the user run `/code-review` (and `/security-review` if it touched auth, data handling, or external input) before committing. Don't silently skip this for big changes.
 
@@ -61,7 +71,7 @@ If step 1 or 2 left open `[user-gated]`, deferred, not-verified, or runtime-unve
 
 Rules: one item per thing to do, in the order to do them (deploys and migrations before the checks that need them). Each item is two lines: a bold short name plus the exact action (command in backticks, full URL, or the physical step), then `→` and what "working" looks like. Mention cost only for paid runs. No intro, no explanations, no "why", no sub-bullets — if an item needs more than two lines, split it.
 
-The fence above only shows the shape: print the block as plain markdown, never inside a code fence (a fenced copy shows literal `**` and `##`). Save the same block as `docs/slides/<task-slug>/ACCEPTANCE.md` (it archives with the task as the record), and print it in your report (step 6).
+The fence above only shows the shape: print the block as plain markdown, never inside a code fence (a fenced copy shows literal `**` and `##`). Save the same block as `docs/slides/<task-slug>/ACCEPTANCE.md` (it archives with the task as the record), and print it in your report (step 7).
 
 ### 5. Clean up the slice docs
 - Delete the transient `docs/slides/<task-slug>/NEXT_SLIDE.md` and, if present, the transient `status/` folder (leftover autopilot scaffolding).
@@ -70,10 +80,13 @@ The fence above only shows the shape: print the block as plain markdown, never i
 
 This keeps `docs/slides/` showing only active tasks — a task blocked on human acceptance archives WITH its checklist instead of lingering in limbo.
 
-### 6. Report & suggest a commit
+### 6. Commit, or suggest one
+Read the archived `autopilot.json`. With `"commit": true`, autopilot already committed each slice, so commit this wrap-up the same way: stage only the files `/complete` changed (the `CLAUDE.md` edits and the docs move into `_archive/`), never `git add -A`, never push or amend, never `--no-verify`, message `<task-slug>: complete`. Otherwise don't commit; the user owns git.
+
+### 7. Report
 Keep it short — the user reads this in a terminal. In this order, nothing else:
 
-1. One line: `<task-slug> is done and archived to docs/slides/_archive/<task-slug>/. Nothing is committed.`
+1. One line: `<task-slug> is done and archived to docs/slides/_archive/<task-slug>/.` plus `Committed as <short sha>.` or `Nothing is committed.`
 2. At most four bullets, one line each: checks run and their result, reviewer verdict, `CLAUDE.md` changes (or none), placeholder/runtime-unverified flags worth knowing. Skip any bullet with nothing to say.
-3. One line suggesting the commit (don't commit unless the user asks), plus `/code-review` for a substantial change.
+3. When nothing was committed, one line suggesting the commit (don't commit unless the user asks); plus `/code-review` for a substantial change.
 4. The **Your turn** block from step 4, verbatim, as the very last thing — so it is what stays on screen. Omit it when nothing is left for the user.

@@ -1,4 +1,4 @@
 {
-  "description": "ultrapowers auto-clear, relay and run panel mod",
+  "description": "ultrapowers mod: drives the autopilot slice loop, supervises workers, shows the run panel",
   "modules": ["./register.js"]
 }
