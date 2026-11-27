@@ -1,0 +1,16 @@
+{
+  "name": "tldr",
+  "version": "0.1.0",
+  "description": "Mod: every reply opens as an ADHD-friendly TL;DR, with the full answer one press away and the likely follow-ups as buttons above the prompt (0 for the full answer, 1-4 to send a follow-up). Toggle with /tldr. Rules adapted from ayghri/i-have-adhd (MIT).",
+  "types": "./types/index.d.ts",
+  "engines": {
+    "claude-code": ">=2.1.332"
+  },
+  "author": {
+    "name": "Roan de Graaf",
+    "email": "info@roandegraaf.nl"
+  },
+  "homepage": "https://github.com/roandegraaf/claude-code-plugins",
+  "keywords": ["mod", "adhd", "tldr", "output-style", "follow-ups"],
+  "license": "MIT"
+}

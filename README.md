@@ -298,6 +298,28 @@ A mod that keeps unused MCP servers, skills and agents out of a project's contex
 
 ---
 
+### :pushpin: TL;DR
+
+A mod that makes every reply skimmable without throwing the detail away. Claude writes each final reply as an ADHD-friendly TL;DR (next action first, numbered steps, visible wins, specific time estimates; rules adapted from [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd), MIT), then the full answer it would normally give, then 2 to 4 likely follow-ups. The transcript shows only the TL;DR; the full answer is one press away, and the follow-ups become buttons above the prompt. Requires Claude Code ≥ 2.1.332.
+
+**How it reads:**
+- While a reply streams the mod shows the TL;DR and hides the rest, so the full answer stays folded until you ask for it
+- **Full answer** under the reply swaps it in place (and back). Full answers are kept for the session; ctrl+o always shows the stored reply
+- Above the prompt, one row per choice for the latest reply: **0** toggles its full answer, **1-4** send that follow-up as your own prompt. A digit typed into an empty composer presses it, and a lone digit sent with Enter is taken the same way while the band shows
+- Short answers (about 5 lines) skip the TL;DR; progress notes between tool calls, subagent reports and teammates stay plain
+
+**Install:**
+```bash
+/plugin install tldr@roans-cc-plugins
+```
+
+**Commands:**
+- **`/tldr`** — Toggle TL;DR replies (remembered across sessions); `/tldr on`, `/tldr off`
+
+**Cost:** the full answer is still written every turn, plus a TL;DR and follow-ups on top, so output tokens go up (not measured yet). Don't run it alongside the i-have-adhd skill: its rules would shorten the full answer too.
+
+---
+
 ## Usage
 
 ### Agents (python-simplifier, flutter-simplifier, swift-simplifier, php-wordpress-simplifier, laravel-simplifier)
@@ -427,6 +449,11 @@ claude-code-plugins/
 │   ├── .claude-plugin/plugin.json
 │   ├── hooks/                    # hooks.json + register.js: the attachment filter mod
 │   └── tests/diet.test.ts        # claude plugin test
+├── tldr/
+│   ├── .claude-plugin/plugin.json
+│   ├── hooks/                    # hooks.json + register.tsx: the reply fold, follow-up band and prompt section
+│   ├── types/index.d.ts          # $.state contract
+│   └── tests/tldr.test.tsx       # claude plugin test
 ├── README.md
 └── LICENSE
 ```

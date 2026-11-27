@@ -1,0 +1,4 @@
+{
+  "description": "tldr mod: asks for a TL;DR plus full answer, folds each reply to its TL;DR, and turns the suggested follow-ups into buttons",
+  "modules": ["./register.tsx"]
+}

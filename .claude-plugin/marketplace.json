@@ -154,6 +154,14 @@
             "source": "./context-diet",
             "category": "productivity",
             "strict": false
+        },
+        {
+            "name": "tldr",
+            "description": "Mod: every reply opens as an ADHD-friendly TL;DR, with the full answer one press away and the likely follow-ups as buttons above the prompt (0 for the full answer, 1-4 to send a follow-up). Toggle with /tldr. Rules adapted from ayghri/i-have-adhd.",
+            "version": "0.1.0",
+            "source": "./tldr",
+            "category": "productivity",
+            "strict": false
         }
     ]
 }
