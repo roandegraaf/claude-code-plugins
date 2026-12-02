@@ -89,6 +89,28 @@ test('the stream shows the TL;DR and hides the rest', () => {
   expect(filter('<next>\n- Go\n</next>')).toBe('')
 })
 
+test('a command block inside the TL;DR stays whole in the TL;DR', () => {
+  const tldr = 'Paste this into Forge > Commands:\n\n```\nphp artisan tinker --execute \'echo 1;\'\nphp artisan cache:clear\n```\n\nThen send me the output.'
+  const reply = parseReply(`<tldr>\n${tldr}\n</tldr>\n\nWhy: the cache was stale.\n\n<next>\n- Here is the output\n</next>`)
+
+  expect(reply?.tldr).toBe(tldr)
+  expect(reply?.body).toBe('Why: the cache was stale.')
+  expect(reply?.next).toEqual(['Here is the output'])
+
+  const filter = createStreamFilter()
+  const shown = [
+    filter('<tldr>\nPaste this into Forge > Commands:\n\n```\n'),
+    filter("php artisan tinker --execute 'echo 1;'\nphp artisan cache:clear\n```\n"),
+    filter('\nThen send me the output.\n</tldr>\n'),
+    filter('\nWhy: the cache was stale.\n'),
+  ]
+
+  expect(shown[0]).toBe('Paste this into Forge > Commands:\n\n```\n')
+  expect(shown[1]).toBeNull()
+  expect(shown[2]).toBe('\nThen send me the output.\n')
+  expect(shown[3]).toBe('')
+})
+
 test('a plain stream passes through, minus its follow-up block', () => {
   const filter = createStreamFilter()
 

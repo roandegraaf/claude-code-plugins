@@ -304,6 +304,7 @@ A mod that makes every reply skimmable without throwing the detail away. Claude 
 
 **How it reads:**
 - While a reply streams the mod shows the TL;DR and hides the rest, so the full answer stays folded until you ask for it
+- Anything you have to do yourself (a command to run, a snippet or message to paste, a check, a decision, a "Your turn" list) goes in the TL;DR in full, never only in the folded answer
 - **Full answer** under the reply swaps it in place (and back). Full answers are kept for the session; ctrl+o always shows the stored reply
 - Above the prompt, one row per choice for the latest reply: **0** toggles its full answer, **1-4** send that follow-up as your own prompt. A digit typed into an empty composer presses it, and a lone digit sent with Enter is taken the same way while the band shows
 - Short answers (about 5 lines) skip the TL;DR; progress notes between tool calls, subagent reports and teammates stay plain
