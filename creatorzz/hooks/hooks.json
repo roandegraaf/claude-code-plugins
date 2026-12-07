@@ -1,0 +1,4 @@
+{
+  "description": "creatorzz session pointer mod",
+  "modules": ["./register.js"]
+}

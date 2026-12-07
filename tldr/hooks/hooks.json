@@ -1,4 +1,4 @@
 {
-  "description": "tldr mod: asks for a TL;DR plus full answer, folds each reply to its TL;DR, and turns the suggested follow-ups into buttons",
+  "description": "tldr mod: asks for short ADHD-friendly replies, hides the suggested follow-ups from the reply and turns them into buttons",
   "modules": ["./register.tsx"]
 }

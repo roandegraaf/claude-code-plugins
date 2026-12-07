@@ -1,0 +1,18 @@
+{
+  "name": "creatorzz",
+  "version": "0.1.0",
+  "description": "Work on a CreatorZZ project step from Claude Code: /creatorzz step reads the session the CreatorZZ app opened (a temporary workspace or the project's repository clone), loads the step pack through the CreatorZZ connector, pulls only the inputs it needs, runs the step's wrapped skill and saves the results back to the step. A SessionStart mod points Claude at the briefing when a CreatorZZ session or linked repository is present.",
+  "author": {
+    "name": "Roan de Graaf",
+    "email": "info@roandegraaf.nl"
+  },
+  "homepage": "https://github.com/roandegraaf/claude-code-plugins",
+  "keywords": [
+    "creatorzz",
+    "mcp",
+    "workflow",
+    "design",
+    "projects"
+  ],
+  "license": "MIT"
+}

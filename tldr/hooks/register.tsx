@@ -1,20 +1,14 @@
-import { atom, memberOf, read, update } from 'claude-code'
+import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import type { Latest, StoredReply } from '../types'
 import { FORMAT } from './format'
-import { createStreamFilter, keyOf, parseReply } from './reply'
+import { createStreamFilter, parseReply } from './reply'
 import type { StreamFilter } from './reply'
 
 const OFF = 'isOff'
 const SKIPPED_TRAITS = new Set(['bare', 'teammate', 'print', 'sdk-preset'])
 
 const latest = atom({ plugin: 'tldr', key: 'latest' } as const, null)
-const expanded = atom({ plugin: 'tldr', key: 'expanded' } as const, false)
-const replies = atom({ plugin: 'tldr', key: 'replies' } as const, null)
-
-const toggle = (value: boolean) => !value
-const byKey = (key: string) => ({ requestId: key })
 
 export const register: Register = on => {
   const streams = new Map<string, StreamFilter>()
@@ -37,7 +31,7 @@ export const register: Register = on => {
     return {
       text: isOff
         ? 'TL;DR replies off: Claude answers in full from the next message.'
-        : 'TL;DR replies on: each reply opens as a TL;DR. Send 0 for the full answer, 1-4 for a follow-up.',
+        : 'TL;DR replies on: Claude answers short. Send 1-4 for a follow-up.',
     }
   })
 
@@ -62,16 +56,10 @@ export const register: Register = on => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    const last = await read($, latest)
-    const choice = e.origin.kind === 'composer' && /^[0-4]$/.test(e.text.trim()) ? Number(e.text.trim()) : null
-
-    if (last && choice === 0 && last.key) {
-      const isExpanded = await update($, memberOf(expanded, byKey(last.key)), toggle)
-      return { drop: isExpanded ? 'Full answer shown' : 'TL;DR shown' }
-    }
-
+    const items = await read($, latest)
+    const choice = e.origin.kind === 'composer' && /^[1-4]$/.test(e.text.trim()) ? Number(e.text.trim()) : null
     await update($, latest, () => null)
-    const followUp = last && choice ? last.items[choice - 1] : undefined
+    const followUp = items && choice ? items[choice - 1] : undefined
 
     return next(followUp ? { ...e, text: followUp } : e)
   })
@@ -86,96 +74,40 @@ export const register: Register = on => {
     const done = await next(e)
     if (e.agentId !== undefined || e.reason !== 'answer') return done
 
-    const reply = parseReply(e.answer)
-    const key = keyOf(reply?.tldr ?? '')
-    const hasFullAnswer = Boolean(reply?.tldr && reply.body)
-    if (reply && hasFullAnswer) {
-      const stored: StoredReply = { tldr: reply.tldr, body: reply.body }
-      await update($, memberOf(replies, byKey(key)), () => stored)
-    }
-    const value: Latest | null =
-      reply && (hasFullAnswer || reply.next.length > 0)
-        ? { key: hasFullAnswer ? key : null, items: reply.next }
-        : null
-    await update($, latest, () => value)
+    const items = parseReply(e.answer)?.next ?? []
+    await update($, latest, () => (items.length > 0 ? items : null))
 
     return done
   })
 
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
     if (e.props.isSummary) return next(e)
-    const parsed = parseReply(e.props.text)
-    const key = keyOf(parsed ? parsed.tldr : e.props.text)
-    const stored = await read($, memberOf(replies, byKey(key)))
+    const reply = parseReply(e.props.text)
 
-    if (parsed && (!parsed.tldr || !parsed.body)) {
-      return next({ ...e, props: { ...e.props, text: parsed.tldr || parsed.body } })
-    }
-
-    const reply = parsed ?? (stored && { ...stored, isComplete: true })
-    if (!reply) return next(e)
-
-    const member = byKey(key)
-    const isExpanded = await read($, memberOf(expanded, member))
-    const row = await next({
-      ...e,
-      props: { ...e.props, text: isExpanded ? reply.body : reply.tldr },
-    })
-    if (!reply.isComplete) return row
-
-    const { Box, Button } = $.ui.resolve(e)
-
-    return (
-      <Box flexDirection="column">
-        {row}
-        <Box paddingLeft={2}>
-          <Button
-            key="toggle"
-            plain
-            dimColor
-            label={isExpanded ? 'Show TL;DR' : 'Full answer'}
-            onPress={() => update($, memberOf(expanded, member), toggle)}
-          />
-        </Box>
-      </Box>
-    )
+    return next(reply ? { ...e, props: { ...e.props, text: reply.body } } : e)
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey || e.props.isWorking) return next(e)
-    const last = await read($, latest)
-    if (!last) return next(e)
+    const items = await read($, latest)
+    if (!items) return next(e)
 
     const { Box, Button } = $.ui.resolve(e)
-    const member = last.key ? byKey(last.key) : null
-    const isExpanded = member ? await read($, memberOf(expanded, member)) : false
-    const full = member
-      ? [
-          <Button
-            key="full"
-            plain
-            hotkey="0"
-            label={isExpanded ? 'TL;DR' : 'Full answer'}
-            onPress={() => update($, memberOf(expanded, member), toggle)}
-          />,
-        ]
-      : []
-    const followUps = last.items.map((item, i) => (
-      <Button
-        key={`next-${i}`}
-        plain
-        hotkey={String(i + 1)}
-        label={item}
-        onPress={async () => {
-          await update($, latest, () => null)
-          return $.prompt.submit({ text: item, asUser: true })
-        }}
-      />
-    ))
 
     return (
       <Box flexDirection="column">
-        {[...full, ...followUps]}
+        {items.map((item, i) => (
+          <Button
+            key={`next-${i}`}
+            plain
+            hotkey={String(i + 1)}
+            label={item}
+            onPress={async () => {
+              await update($, latest, () => null)
+              return $.prompt.submit({ text: item, asUser: true })
+            }}
+          />
+        ))}
       </Box>
     )
   })

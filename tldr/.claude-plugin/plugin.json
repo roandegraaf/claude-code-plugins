@@ -1,7 +1,7 @@
 {
   "name": "tldr",
-  "version": "0.1.1",
-  "description": "Mod: every reply opens as an ADHD-friendly TL;DR, with the full answer one press away and the likely follow-ups as buttons above the prompt (0 for the full answer, 1-4 to send a follow-up). Toggle with /tldr. Rules adapted from ayghri/i-have-adhd (MIT).",
+  "version": "0.2.0",
+  "description": "Mod: Claude answers with an ADHD-friendly TL;DR only (no full answer, so fewer output tokens), and the likely follow-ups become buttons above the prompt (1-4 to send one). Toggle with /tldr. Rules adapted from ayghri/i-have-adhd (MIT).",
   "types": "./types/index.d.ts",
   "engines": {
     "claude-code": ">=2.1.332"

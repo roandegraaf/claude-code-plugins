@@ -1,13 +1,12 @@
 export type Reply = {
-  tldr: string
   body: string
   next: readonly string[]
-  isComplete: boolean
 }
 
 export const MAX_FOLLOW_UPS = 4
 
 const FENCE = /^(```|~~~)/
+const OLD_TAGS = /<\/?tldr>/g
 
 const itemOf = (line: string) =>
   line
@@ -16,39 +15,13 @@ const itemOf = (line: string) =>
     .trim()
 
 export const parseReply = (text: string): Reply | null => {
-  const lines = text.split('\n')
-  let at = 0
-  while (at < lines.length && lines[at]!.trim() === '') at++
-
-  let tldr = ''
-  let hasTldr = false
-  let isComplete = true
-  const opening = lines[at]?.trimStart() ?? ''
-  if (opening.startsWith('<tldr>')) {
-    hasTldr = true
-    isComplete = false
-    const collected: string[] = []
-    for (let i = at; i < lines.length; i++) {
-      const line = i === at ? opening.slice('<tldr>'.length) : lines[i]!
-      const close = line.indexOf('</tldr>')
-      if (close >= 0) {
-        collected.push(line.slice(0, close))
-        at = i + 1
-        isComplete = true
-        break
-      }
-      collected.push(line)
-    }
-    if (!isComplete) at = lines.length
-    tldr = collected.join('\n').trim()
-  }
-
   const body: string[] = []
   const next: string[] = []
   let isInFence = false
   let isInNext = false
   let hasNext = false
-  for (const line of lines.slice(at)) {
+  let hasOldTags = false
+  for (const line of text.split('\n')) {
     const trimmed = line.trim()
     if (isInNext) {
       if (trimmed === '</next>') isInNext = false
@@ -61,40 +34,28 @@ export const parseReply = (text: string): Reply | null => {
       hasNext = true
       continue
     }
+    if (!isInFence && (trimmed.startsWith('<tldr>') || trimmed.endsWith('</tldr>'))) {
+      hasOldTags = true
+      const rest = line.replace(OLD_TAGS, '')
+      if (rest.trim()) body.push(rest)
+      continue
+    }
     body.push(line)
   }
-  if (isInNext) isComplete = false
 
-  if (!hasTldr && !hasNext) return null
+  if (!hasNext && !hasOldTags) return null
 
-  return {
-    tldr,
-    body: body.join('\n').trim(),
-    next: next.slice(0, MAX_FOLLOW_UPS),
-    isComplete,
-  }
+  return { body: body.join('\n').trim(), next: next.slice(0, MAX_FOLLOW_UPS) }
 }
-
-export const keyOf = (tldr: string) => {
-  const normalized = tldr.replace(/\s+/g, '')
-  let hash = 5381
-  for (let i = 0; i < normalized.length; i++) {
-    hash = ((hash << 5) + hash + normalized.charCodeAt(i)) | 0
-  }
-
-  return `t${(hash >>> 0).toString(36)}`
-}
-
-type StreamMode = 'start' | 'tldr' | 'hidden' | 'plain' | 'next'
 
 export type StreamFilter = (delta: string) => string | null
 
 export const createStreamFilter = (): StreamFilter => {
-  let mode: StreamMode = 'start'
+  let isInNext = false
   let isInFence = false
 
   return delta => {
-    if (delta === '') return mode === 'hidden' ? '' : null
+    if (delta === '') return isInNext ? '' : null
 
     const endsWithNewline = delta.endsWith('\n')
     const lines = (endsWithNewline ? delta.slice(0, -1) : delta).split('\n')
@@ -103,51 +64,15 @@ export const createStreamFilter = (): StreamFilter => {
 
     for (const line of lines) {
       const trimmed = line.trim()
-
-      if (mode === 'start') {
-        if (trimmed === '') {
-          kept.push(line)
-          continue
-        }
-        if (trimmed.startsWith('<tldr>')) {
-          isChanged = true
-          const rest = line.trimStart().slice('<tldr>'.length)
-          const close = rest.indexOf('</tldr>')
-          const shown = close >= 0 ? rest.slice(0, close) : rest
-          if (shown.trim()) kept.push(shown)
-          mode = close >= 0 ? 'hidden' : 'tldr'
-          continue
-        }
-        mode = 'plain'
-      }
-
-      if (mode === 'tldr') {
-        const close = line.indexOf('</tldr>')
-        if (close < 0) {
-          kept.push(line)
-          continue
-        }
+      if (isInNext) {
         isChanged = true
-        if (line.slice(0, close).trim()) kept.push(line.slice(0, close))
-        mode = 'hidden'
+        if (trimmed === '</next>') isInNext = false
         continue
       }
-
-      if (mode === 'hidden') {
-        isChanged = true
-        continue
-      }
-
-      if (mode === 'next') {
-        isChanged = true
-        if (trimmed === '</next>') mode = 'plain'
-        continue
-      }
-
       if (FENCE.test(trimmed)) isInFence = !isInFence
       if (!isInFence && trimmed === '<next>') {
         isChanged = true
-        mode = 'next'
+        isInNext = true
         continue
       }
       kept.push(line)

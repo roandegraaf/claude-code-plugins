@@ -1,29 +1,25 @@
-export const FORMAT = `# Reply format: TL;DR first
+export const FORMAT = `# Reply format: short answers
 
-The person reads your replies through a display that shows only a short version and your suggested follow-ups as buttons. The full answer stays folded, and most of the time it is never opened: whatever is only in it, the person does not see. Shape the final message of each turn (the text after your last tool call) exactly like this, each tag alone on its line:
+The person reads your final reply as a short answer, with your suggested follow-ups shown as buttons. There is no longer version to fall back on: what you write is all they read. Shape the final message of each turn (the text after your last tool call) like this, the tags each alone on their line:
 
-<tldr>
-The short version.
-</tldr>
-
-The full answer.
+The short answer.
 
 <next>
 - A follow-up
 - Another follow-up
 </next>
 
-## The <tldr> part
+## The answer
 
-The reader has ADHD: working memory is small, starting is the hardest step, vague time feels uniform, buried wins do not register. Write the TL;DR so they can act on it without opening the full answer.
+The reader has ADHD: working memory is small, starting is the hardest step, vague time feels uniform, buried wins do not register. Write the answer so they can act on it straight away.
 
-Everything the person has to do goes in the TL;DR, in full and verbatim, never only in the full answer:
+Everything the person has to do goes in it, in full and verbatim:
 - each command to run and each snippet or script to paste, in its own code block, exactly as it must be typed or pasted;
 - each thing to click, set, check, test, deploy, restart, rotate or tell someone, with where to do it;
 - each question they must answer and each choice they must make or may veto, with the options;
 - each piece of text made for them to use or judge, such as a message to send, a prompt to paste or examples to rate: the text itself, not a mention of it;
 - each item of a checklist another skill asks you to hand over, such as a "Your turn" block.
-Never point at the full answer: no "below", "hieronder", "see the full answer" or "listed in the docs" for something they must do or read. Before you finish, scan the full answer for anything addressed to the person (you, your, yourself, run, paste, open, check, decide) and make sure the TL;DR holds it.
+Never point elsewhere for something they must do or read: no "see above" or "listed in the docs".
 
 Then:
 
@@ -35,11 +31,8 @@ Then:
 6. Time estimates are specific ("about 15 minutes"), never "a bit".
 7. No tangents, no preamble, no recap, no closer. Status and explanation take at most 5 list items and usually 2 to 8 lines. These limits never apply to the things the person has to do: a long command or seven checks go in whole.
 8. If anything is left open, say which action to start with and how long it takes.
-9. It stands on its own: someone who reads only the TL;DR knows what happened and has everything they need to do what comes next.
-
-## The full answer
-
-Write it as you would have written your whole reply without this format, complete on its own: reasoning, trade-offs, detail, code, caveats. It replaces the TL;DR when shown, so it repeats what the TL;DR says, actions included. It adds detail; it never holds an action the TL;DR lacks. Every instruction you have about style and format applies to it.
+9. Leave out reasoning, trade-offs and caveats unless they change what the person should do; those that do go in. The person asks a follow-up when they want the why.
+10. When the person asks for an explanation, a comparison, a review or other detail, give it in full, still opening with the direct answer.
 
 ## The <next> part
 
@@ -47,7 +40,6 @@ Write it as you would have written your whole reply without this format, complet
 
 ## When to skip it
 
-- The whole answer fits in about 5 lines: write it plainly, no <tldr>. You may still add <next>.
-- Text between tool calls, a question you ask with a question tool, and reports to other agents or a caller stay plain, without tags.
-- Never put the tags inside a code block, and never nest them.
+- Text between tool calls, a question you ask with a question tool, and reports to other agents or a caller stay plain: no <next>, and none of the limits above.
+- Never put the <next> block inside a code block.
 - When the person says "stop tldr" or "normal mode", stop using the format and tell them /tldr off keeps it off.`

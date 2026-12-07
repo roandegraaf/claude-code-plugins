@@ -156,9 +156,17 @@
             "strict": false
         },
         {
+            "name": "creatorzz",
+            "description": "Work on a CreatorZZ project step from Claude Code: /creatorzz step reads the session the CreatorZZ app opened, loads the step pack through the CreatorZZ connector, pulls only the inputs it needs, runs the step's wrapped skill (dezzign, osmo) and saves results back to the step. A SessionStart mod points Claude at the briefing when a session or linked repository is present.",
+            "version": "0.1.0",
+            "source": "./creatorzz",
+            "category": "productivity",
+            "strict": false
+        },
+        {
             "name": "tldr",
-            "description": "Mod: every reply opens as an ADHD-friendly TL;DR, with the full answer one press away and the likely follow-ups as buttons above the prompt (0 for the full answer, 1-4 to send a follow-up). Toggle with /tldr. Rules adapted from ayghri/i-have-adhd.",
-            "version": "0.1.1",
+            "description": "Mod: Claude answers with an ADHD-friendly TL;DR only (no full answer, so fewer output tokens), and the likely follow-ups become buttons above the prompt (1-4 to send one). Toggle with /tldr. Rules adapted from ayghri/i-have-adhd.",
+            "version": "0.2.0",
             "source": "./tldr",
             "category": "productivity",
             "strict": false

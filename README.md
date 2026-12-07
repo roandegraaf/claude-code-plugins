@@ -274,6 +274,23 @@ Run `/dezzign https://oude-site-van-de-klant.nl` and answer the three questions 
 
 ---
 
+### CreatorZZ
+
+Work on a CreatorZZ project step from Claude Code without knowing where anything is stored. "Openen in Claude" on a step in the CreatorZZ app opens Terminal with `claude` in a temporary workspace (or, for website build steps, in your clone of the project repository) and starts `/creatorzz step`. The skill reads `.creatorzz/session.json`, loads the step pack through the CreatorZZ connector (`get_step_pack`), pulls only the inputs the step needs (`get_download_url`), runs the step's wrapped skill (`dezzign`, `osmo`) and saves results back to the step: files written to `out/` upload by themselves in a temporary workspace, links, notes and repository results go through `save_result`. Claude moves the step to internal review at most; approving stays with a person.
+
+A SessionStart mod points Claude at the briefing when the working directory (or a parent up to the git root) holds `.creatorzz/session.json` or `.creatorzz/project.json`. It reads only those local files: no network, no token. Requires the CreatorZZ connector (`<server URL>/mcp`, shown in the app's Settings) added to Claude Code, and Claude Code ≥ 2.1.287 for the mod.
+
+**Install:**
+```bash
+/plugin install creatorzz@roans-cc-plugins
+```
+
+**Commands:**
+- **`/creatorzz step`** — Work on the step whose session is open in this folder
+- **`/creatorzz step <step>`** — In a repository linked to a project (`.creatorzz/project.json`) with no open session, start one for the named step
+
+---
+
 ### :scissors: Context Diet
 
 A mod that keeps unused MCP servers, skills and agents out of a project's context. Every session otherwise starts with every tool name, every MCP server's instructions and every skill listed, whether the project needs them or not. Measured on a WordPress-style project: 39k → 19k characters of listings, about 5k tokens less per session. Requires Claude Code ≥ 2.1.287 (tested on 2.1.287).
@@ -300,14 +317,13 @@ A mod that keeps unused MCP servers, skills and agents out of a project's contex
 
 ### :pushpin: TL;DR
 
-A mod that makes every reply skimmable without throwing the detail away. Claude writes each final reply as an ADHD-friendly TL;DR (next action first, numbered steps, visible wins, specific time estimates; rules adapted from [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd), MIT), then the full answer it would normally give, then 2 to 4 likely follow-ups. The transcript shows only the TL;DR; the full answer is one press away, and the follow-ups become buttons above the prompt. Requires Claude Code ≥ 2.1.332.
+A mod that keeps every reply short. Claude writes each final reply as an ADHD-friendly TL;DR (next action first, numbered steps, visible wins, specific time estimates; rules adapted from [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd), MIT), then 2 to 4 likely follow-ups that become buttons above the prompt. There is no folded full answer behind it: what Claude writes is the whole reply, so you pay for the short version only. Requires Claude Code ≥ 2.1.332.
 
 **How it reads:**
-- While a reply streams the mod shows the TL;DR and hides the rest, so the full answer stays folded until you ask for it
-- Anything you have to do yourself (a command to run, a snippet or message to paste, a check, a decision, a "Your turn" list) goes in the TL;DR in full, never only in the folded answer
-- **Full answer** under the reply swaps it in place (and back). Full answers are kept for the session; ctrl+o always shows the stored reply
-- Above the prompt, one row per choice for the latest reply: **0** toggles its full answer, **1-4** send that follow-up as your own prompt. A digit typed into an empty composer presses it, and a lone digit sent with Enter is taken the same way while the band shows
-- Short answers (about 5 lines) skip the TL;DR; progress notes between tool calls, subagent reports and teammates stay plain
+- Anything you have to do yourself (a command to run, a snippet or message to paste, a check, a decision, a "Your turn" list) goes in the reply in full
+- Reasoning, trade-offs and caveats stay out unless they change what you should do; ask a follow-up ("Why not a queue?") for the why, or ask for an explanation and it comes in full
+- Above the prompt, one row per follow-up for the latest reply: **1-4** send it as your own prompt. A digit typed into an empty composer presses it, and a lone digit sent with Enter is taken the same way while the band shows
+- Progress notes between tool calls, subagent reports and teammates stay plain
 
 **Install:**
 ```bash
@@ -317,7 +333,7 @@ A mod that makes every reply skimmable without throwing the detail away. Claude 
 **Commands:**
 - **`/tldr`** — Toggle TL;DR replies (remembered across sessions); `/tldr on`, `/tldr off`
 
-**Cost:** the full answer is still written every turn, plus a TL;DR and follow-ups on top, so output tokens go up (not measured yet). Don't run it alongside the i-have-adhd skill: its rules would shorten the full answer too.
+**Cost:** fewer output tokens than a normal reply on most turns, since the reply is capped at the short version plus a few follow-ups (not measured yet). Don't run it alongside the i-have-adhd skill: the rules overlap.
 
 ---
 
@@ -446,13 +462,18 @@ claude-code-plugins/
 │               ├── styles/       # 5 named style directions
 │               ├── sites/        # _TEMPLATE.md + 11 site fingerprints
 │               └── library/      # Mobbin-sourced variant patterns per slot + motion.md (MWG/Osmo map)
+├── creatorzz/
+│   ├── .claude-plugin/plugin.json
+│   ├── hooks/                    # hooks.json + register.js: the SessionStart session pointer mod
+│   ├── skills/creatorzz/SKILL.md # /creatorzz step [step]
+│   └── tests/hook.test.ts        # claude plugin test
 ├── context-diet/
 │   ├── .claude-plugin/plugin.json
 │   ├── hooks/                    # hooks.json + register.js: the attachment filter mod
 │   └── tests/diet.test.ts        # claude plugin test
 ├── tldr/
 │   ├── .claude-plugin/plugin.json
-│   ├── hooks/                    # hooks.json + register.tsx: the reply fold, follow-up band and prompt section
+│   ├── hooks/                    # hooks.json + register.tsx: the prompt section, follow-up band and <next> stripping
 │   ├── types/index.d.ts          # $.state contract
 │   └── tests/tldr.test.tsx       # claude plugin test
 ├── README.md

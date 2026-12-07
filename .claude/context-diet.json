@@ -1,0 +1,29 @@
+{
+  "_note": "written by context-diet on 2026-10-06; edit freely, an existing file is never regenerated except by /diet init",
+  "mcp": [
+    "plugin_stripe_stripe",
+    "Neon",
+    "afpunter-live",
+    "higgsfield",
+    "monitorzz"
+  ],
+  "skills": [
+    "apple-hig",
+    "ios-hig-design",
+    "mobile-app-ui-design",
+    "stripe:*",
+    "kicad-happy:*",
+    "hyperframes:*",
+    "anthropic-skills:docx",
+    "anthropic-skills:pptx",
+    "anthropic-skills:xlsx",
+    "anthropic-skills:pdf",
+    "anthropic-skills:morning",
+    "anthropic-skills:google-workspace",
+    "anthropic-skills:import-memory",
+    "payload"
+  ],
+  "agents": [
+    "stripe:*"
+  ]
+}
